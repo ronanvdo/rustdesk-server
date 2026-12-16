@@ -1,129 +1,137 @@
-# This workflow uses actions that are not certified by GitHub.
-# They are provided by a third party and are governed by
-# separate terms of service, privacy policy, and support.
-# Online documentation.
+# Copyright 2024 SCTG Development - Ronan LE MEILLAT
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
-# GitHub recommends pinning actions to a commit SHA.
-# To get a newer version, you must update the SHA.
-# You can also reference a tag or a branch, but the action can change without warning.
+name: Generate multi-arch Docker image and release linux binaries
 
-name: Publish amd64/arm64 to docker Hub
+# Builds the multi-arch image (amd64, arm64) and, on a GitHub release, adds the static Linux binaries of the image to
+# that release. A manual run can do the same as a dry run of the release: with `test_release` the tag is
+# `sctg-v<version>` taken from Cargo.toml, it is created as a pre-release when it does not exist yet, and the binaries
+# are uploaded to it.
+permissions:
+  id-token: write
+  contents: write
+  attestations: write
+  packages: write
+
 on:
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      # always false when called by release.yml, which already has a release
+      test_release:
+        description: "Extract binaries as test release (pre-release sctg-v<version> of Cargo.toml)"
+        required: false
+        default: false
+        type: boolean
+    secrets:
+      DOCKER_USERNAME:
+        required: true
+      # Docker Hub personal access token (dckr_pat_...), not an account password: the password was revoked.
+      DOCKER_PAT:
+        required: true
+  workflow_dispatch:
+    inputs:
+      test_release:
+        description: "Extract binaries as test release (pre-release sctg-v<version> of Cargo.toml)"
+        required: false
+        default: false
+        type: boolean
+
 jobs:
-  push_to_registry:
-    name: Push Docker image to Docker Hub
+  image:
+    name: Build and push the multi-arch image to Docker Hub (amd64, arm64)
+    uses: sctg-development/build-multi-arch-docker-action/.github/workflows/build.yml@v2
+    with:
+      dockerfile: Dockerfile
+      context: .
+      image: sctg/sctgdesk-server
+      submodules: recursive
+      # docker/metadata-action adds `latest` by itself ("latest=auto") for type=ref,event=tag, type=semver and
+      # type=match, and the action offers no `flavor` input to turn that off: only raw tags are used here, so that
+      # `latest` moves only for a full release, never for a pre-release, a branch or a manual run.
+      tags: |
+        type=ref,event=branch
+        type=raw,value=${{ github.ref_name }},enable=${{ github.ref_type == 'tag' }}
+        type=raw,value=latest,enable=${{ github.event_name == 'release' && !github.event.release.prerelease }}
+      artifact-prefix: sctgdesk-server-${{ github.run_id }}
+      cleanup: false
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      # The called action still names its input DOCKER_PASSWORD; Docker Hub accepts a PAT in that field.
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PAT }}
+
+  linux-binaries:
+    name: Publish the static Linux binaries of the release
+    needs: image
+    if: ${{ github.event_name == 'release' || inputs.test_release }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the repo
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - name: Checkout submodules
-        run: git submodule update --init --recursive
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
-        with:
-          platforms: 'arm64'
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      
-      - name: Extract metadata (tags, labels) for Docker integration image
-        id: metaintegration
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ secrets.DOCKER_IMAGE }}-integration
-        
-      - name: Build and push Docker integration image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: ./Dockerfile-integration
-          platforms: linux/arm64, linux/amd64
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          push: true
-          tags: ${{ steps.metaintegration.outputs.tags }}
-          labels: ${{ steps.metaintegration.outputs.labels }}
+      # needed to read the version of Cargo.toml when a manual run has no release to take the tag from
+      - uses: actions/checkout@v7
 
-      - name: Pull and extract files from Docker image (amd64)
-        continue-on-error: true
-        run: |
-          export TAG=${{ github.event.release.tag_name }}
-          mkdir -p /tmp/amd64/zip
-          docker pull ${{ secrets.DOCKER_IMAGE }}-integration:latest
-          docker create --platform linux/amd64 --name temp-container-amd64 ${{ secrets.DOCKER_IMAGE }}-integration:latest
-          docker cp temp-container-amd64:/usr/local/share/debpackages/rustdesk-server-hbbr_${{ github.event.release.tag_name }}_amd64.deb /tmp/amd64/
-          docker cp temp-container-amd64:/usr/local/share/debpackages/rustdesk-server-hbbs_${{ github.event.release.tag_name }}_amd64.deb /tmp/amd64/
-          docker cp temp-container-amd64:/usr/local/share/debpackages/rustdesk-server-utils_${{ github.event.release.tag_name }}_amd64.deb /tmp/amd64/
-          docker cp temp-container-amd64:/usr/local/bin/hbbs /tmp/amd64/zip/
-          docker cp temp-container-amd64:/usr/local/bin/hbbr /tmp/amd64/zip/
-          docker cp temp-container-amd64:/usr/local/bin/rustdesk-utils /tmp/amd64/zip/
-          docker rm temp-container-amd64
-          cd /tmp/amd64/zip
-          zip -r /tmp/amd64/linux-ubuntu-22.04_${{ github.event.release.tag_name }}_amd64.zip .
-
-      - name: Pull and extract files from Docker image (arm64)
-        continue-on-error: true
-        run: |
-          export TAG=${{ github.event.release.tag_name }}
-          mkdir -p /tmp/arm64/zip
-          docker pull ${{ secrets.DOCKER_IMAGE }}-integration:latest
-          docker create --platform linux/arm64 --name temp-container-arm64 ${{ secrets.DOCKER_IMAGE }}-integration:latest
-          docker cp temp-container-arm64:/usr/local/share/debpackages/rustdesk-server-hbbr_${{ github.event.release.tag_name }}_arm64.deb /tmp/arm64/
-          docker cp temp-container-arm64:/usr/local/share/debpackages/rustdesk-server-hbbs_${{ github.event.release.tag_name }}_arm64.deb /tmp/arm64/
-          docker cp temp-container-arm64:/usr/local/share/debpackages/rustdesk-server-utils_${{ github.event.release.tag_name }}_arm64.deb /tmp/arm64/
-          docker cp temp-container-arm64:/usr/local/bin/hbbs /tmp/arm64/zip/
-          docker cp temp-container-arm64:/usr/local/bin/hbbr /tmp/arm64/zip/
-          docker cp temp-container-arm64:/usr/local/bin/rustdesk-utils /tmp/arm64/zip/
-          docker rm temp-container-arm64
-          cd /tmp/arm64/zip
-          zip -r /tmp/arm64/linux-ubuntu-22.04_${{ github.event.release.tag_name }}_arm64.zip .
-
-      - name: Upload Release Assets binaries for Ubuntu 22.04 arm64
-        uses: softprops/action-gh-release@v2
-        continue-on-error: true
-        with:
-          files: |
-            /tmp/arm64/linux-ubuntu-22.04_${{ github.event.release.tag_name }}_arm64.zip
-            /tmp/arm64/rustdesk-server-hbbr_${{ github.event.release.tag_name }}_arm64.deb
-            /tmp/arm64/rustdesk-server-hbbs_${{ github.event.release.tag_name }}_arm64.deb
-            /tmp/arm64/rustdesk-server-utils_${{ github.event.release.tag_name }}_arm64.deb
+      # A release carries its own tag; a manual test release uses the tag of the version being built, so that the
+      # published files are named after what the binaries report.
+      - name: Resolve the release tag
+        id: tag
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [ -n "$RELEASE_TAG" ]; then
+            tag="$RELEASE_TAG"
+          else
+            version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+            tag="sctg-v$version"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-      - name: Upload Release Assets binaries for Ubuntu 22.04 amd64
-        uses: softprops/action-gh-release@v2
-        continue-on-error: true
-        with:
-          files: |
-            /tmp/amd64/linux-ubuntu-22.04_${{ github.event.release.tag_name }}_amd64.zip
-            /tmp/amd64/rustdesk-server-hbbr_${{ github.event.release.tag_name }}_amd64.deb
-            /tmp/amd64/rustdesk-server-hbbs_${{ github.event.release.tag_name }}_amd64.deb
-            /tmp/amd64/rustdesk-server-utils_${{ github.event.release.tag_name }}_amd64.deb
+      - name: Extract the binaries from the image
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Extract metadata (tags, labels) for Docker integration image
-        id: meta
-        uses: docker/metadata-action@v5
+          DIGEST: ${{ needs.image.outputs.image-digest }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          for arch in amd64 arm64; do
+            mkdir -p "/tmp/$arch/zip"
+            cid=$(docker create --platform "linux/$arch" "sctg/sctgdesk-server@$DIGEST")
+            for b in hbbs hbbr rustdesk-utils; do
+              docker cp "$cid:/usr/local/bin/$b" "/tmp/$arch/zip/"
+            done
+            docker rm "$cid"
+            # a second pull of the same digest for another platform fails with "cannot overwrite digest"
+            docker rmi -f "sctg/sctgdesk-server@$DIGEST" || true
+            (cd "/tmp/$arch/zip" && zip -r "/tmp/$arch/linux_static_${TAG}_${arch}.zip" .)
+          done
+      - name: Create the release if needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          TRIGGER: ${{ github.event_name }}
+        run: |
+          # a release event already has its release; a manual test release creates it, as a pre-release so that it
+          # never looks like a full release to the users
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            # a manual run must not replace the assets of a release that users already have
+            if [ "$TRIGGER" != release ] && [ "$(gh release view "$TAG" --json isPrerelease -q .isPrerelease)" != true ]; then
+              echo "::error::$TAG is a full release: bump the version in Cargo.toml, or run from a branch without a release, to test"
+              exit 1
+            fi
+            exit 0
+          fi
+          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "$TAG" \
+            --notes "Pre-release. Static Linux binaries (amd64, arm64) of hbbs, hbbr and rustdesk-utils, extracted from the Docker image." \
+            || gh release view "$TAG" > /dev/null
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          for arch in amd64 arm64; do
+            gh release upload "$TAG" "/tmp/$arch/linux_static_${TAG}_${arch}.zip" --clobber
+          done
+      - name: Attest the release files
+        uses: actions/attest-build-provenance@v4
         with:
-          images: ${{ secrets.DOCKER_IMAGE }}
-          
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: ./Dockerfile
-          platforms: linux/arm64, linux/amd64
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          # explicit paths: a glob over /tmp/*/ fails with EACCES on /tmp/snap-private-tmp
+          subject-path: |
+            /tmp/amd64/linux_static_*.zip
+            /tmp/arm64/linux_static_*.zip

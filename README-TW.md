@@ -1,97 +1,165 @@
 <p align="center">
-  <a href="#如何自行建置">自行建置</a> •
-  <a href="#Docker-映像檔">Docker</a> •
-  <a href="#基於-S6-overlay-的映象檔">S6-overlay</a> •
-  <a href="#如何建立金鑰對">金鑰對</a> •
-  <a href="#deb-套件">Debian</a> •
-  <a href="#ENV-環境參數">環境參數</a><br>
-  [<a href="README.md">English</a>] | [<a href="README-DE.md">Deutsch</a>] | [<a href="README-NL.md">Nederlands</a>]<br>
+  <a href="#install">Install</a> •
+  <a href="#first-run">First run</a> •
+  <a href="#configuration">Configuration</a> •
+  <a href="#clients">Clients</a> •
+  <a href="#build-it-yourself">Build</a> •
+  <a href="#support-sctgdesk">Sponsor</a> •
+  <a href="https://sctg-development.github.io/sctgdesk-server/">Manual</a><br>
+  [<a href="README-FR.md">French</a>] | [<a href="README-DE.md">Deutsch</a>] | [<a href="README-NL.md">Nederlands</a>] | [<a href="README-TW.md">繁體中文</a>] | [<a href="README-ZH.md">简体中文</a>] | [<a href="README-RU.md">Русский</a>]<br>
 </p>
 
-# RustDesk Server Program
+# SCTGDesk
 
-[![build](https://github.com/rustdesk/rustdesk-server/actions/workflows/build.yaml/badge.svg)](https://github.com/rustdesk/rustdesk-server/actions/workflows/build.yaml)
+[![Docker Pulls](https://img.shields.io/docker/pulls/sctg/sctgdesk-server)](https://hub.docker.com/r/sctg/sctgdesk-server)
+[![GitHub stars](https://img.shields.io/github/stars/sctg-development/sctgdesk-server?style=flat)](https://github.com/sctg-development/sctgdesk-server/stargazers)
+[![CI](https://github.com/sctg-development/sctgdesk-server/actions/workflows/ci.yml/badge.svg)](https://github.com/sctg-development/sctgdesk-server/actions/workflows/ci.yml)
+[![Sponsor](https://img.shields.io/badge/sponsor-sctg--development-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/sctg-development)
 
-[**下載**](https://github.com/rustdesk/rustdesk-server/releases)
+**A complete self-hosted remote-desktop server: the RustDesk server, plus the REST API, web console, web client and
+packages for Linux, OpenWrt, Windows and macOS that the open-source upstream does not ship.**
 
-[**說明文件**](https://rustdesk.com/docs/zh-tw/self-host/)
+SCTGDesk is a self-hosted remote-desktop server, with its own clients, derived from
+[RustDesk](https://github.com/rustdesk/rustdesk). It is free software under the **AGPL-3.0**.
 
-[**FAQ**](https://github.com/rustdesk/rustdesk/wiki/FAQ)
+> **SCTGDesk is an independent project. It is not affiliated with, endorsed by or sponsored by the RustDesk project
+> or Purslane Ltd.** "RustDesk" is the name of that project; it is used here only to say what this software is
+> derived from and compatible with.
 
-自行建置屬於您自己的 RustDesk 伺服器，它是免費的且開源。
+This repository is the whole project: the server, the API server, the web console and the client overlay. It replaces
+the former repositories `sctgdesk-api-server` and `sctgdesk`, which are archived.
 
-## 如何自行建置
+> **Using SCTGDesk? Tell us.** The image has been pulled more than 100,000 times, but we hear from very few of you.
+> A star, a line in [Discussions](https://github.com/sctg-development/sctgdesk-server/discussions) or an entry in
+> [ADOPTERS.md](ADOPTERS.md) takes a minute and tells us the work is useful.
+> If your team depends on it, please read [Support SCTGDesk](#support-sctgdesk).
+
+## What you get
+
+*   The RustDesk server: `hbbs` (ID and rendezvous server) and `hbbr` (relay), plus `rustdesk-utils` (key pairs,
+    connectivity check). Compatible with the official RustDesk clients.
+*   The server side of the **encrypted TCP and WebSocket connection** (key exchange versions 0 and 1), which the
+    open-source upstream server does not implement. This is what makes the **web client** work.
+*   A **REST API** embedded in `hbbs`, compatible with the clients: login (password, OpenID Connect / OAuth2:
+    GitHub, Dex or any standard OAuth2 provider), sessions that survive a restart, personal and shared address books (per user and
+    per group, read-only / read-write / admin), users and groups, software-update endpoints.
+*   A **web console** to manage all of that, and interactive API documentation.
+*   A **connection history** with a note on each connection (what was done), searchable and exportable to CSV, filled by the RustDesk clients.
+*   An option to refuse unauthenticated control (`--logged-in-only`).
+*   A **client** (`client/`): upstream RustDesk plus a small overlay, branded at build time with your name, servers and
+    key; and a **web client**.
+
+## One server, every platform
+
+The same server runs on a data-centre machine, a Windows server, a Mac, a Raspberry Pi or a router, from the same
+release, with the formats each platform expects:
+
+| Platform | Architectures | How to get it |
+|---|---|---|
+| **Linux** | amd64, arm64, armv7 (armhf) | `deb` and `rpm` packages, **signed apt and dnf repositories**, static binaries, Docker image (amd64, arm64) |
+| **OpenWrt** 25.12+ | x86\_64, aarch64, armv7, **MIPS big endian** (ath79) and **MIPS little endian** (ramips) | **signed `apk` repository**, with a `procd` service and UCI configuration |
+| **Windows** | amd64, arm64 | zip, **winget**, and **native Windows services** (`sc.exe`) |
+| **macOS** | Intel, Apple Silicon | zip |
+
+Every Linux and OpenWrt binary is **static** (musl): no library to install, the same file on any distribution.
+
+Compatibility comes first: the server must keep working with official RustDesk clients, and our changes to upstream
+files are kept small so that new upstream releases can be merged.
+
+## Install
+
+Pick one. Whatever you choose, you need a **key pair** and the ports below.
+
+### Linux packages (deb, rpm) and package repositories
+
+Each release has `sctgdesk-server-hbbs`, `sctgdesk-server-hbbr` and `sctgdesk-server-utils` for **amd64**, **arm64** and
+**armv7** (32-bit ARM, `armhf`), as `.deb` and `.rpm`, built from static musl binaries (no library dependency). They
+replace the former `rustdesk-server-*` packages.
+
+**From the signed repositories** (updates with the system):
 
 ```bash
-cargo build --release
+# Debian, Ubuntu
+sudo mkdir -p /etc/apt/keyrings
+sudo curl -fsSL https://sctg-development.github.io/sctgdesk-server/apt/sctgdesk.gpg -o /etc/apt/keyrings/sctgdesk.gpg
+echo "deb [signed-by=/etc/apt/keyrings/sctgdesk.gpg] https://sctg-development.github.io/sctgdesk-server/apt stable main" |
+  sudo tee /etc/apt/sources.list.d/sctgdesk.list
+sudo apt update && sudo apt install sctgdesk-server-hbbs sctgdesk-server-hbbr
+
+# Fedora, RHEL and clones: see docs/repositories.md for the .repo file, then
+sudo dnf install sctgdesk-server-hbbs sctgdesk-server-hbbr
 ```
 
-在 target/release 中會產生三個可執行檔。
-
-- hbbs - RustDesk ID/會合伺服器
-- hbbr - RustDesk 中繼伺服器
-- rustdesk-utils - RustDesk 命令行工具
-
-您可以在 [releases](https://github.com/rustdesk/rustdesk-server/releases) 頁面上找到更新的執行檔。
-
-如果您需要額外功能，[RustDesk 專業版伺服器](https://rustdesk.com/pricing.html) 或許更適合您。
-
-如果您想開發自己的伺服器，[rustdesk-server-demo](https://github.com/rustdesk/rustdesk-server-demo) 可能是一個比這個倉庫更好、更簡單的開始。
-
-## Docker 映像檔
-
-Docker 映像檔會在每次 GitHub 發布時自動生成並發布。我們有兩種映像檔。
-
-### Classic 映像檔
-
-這些映像檔是基於 `ubuntu-20.04` 建置的，僅添加了兩個主要的執行檔（`hbbr` 和 `hbbs`）。它們可在 [Docker Hub](https://hub.docker.com/r/rustdesk/rustdesk-server/) 上取得，帶有以下tags：
-
-| 架構    | image:tag                                 |
-| ------- | ----------------------------------------- |
-| amd64   | `rustdesk/rustdesk-server:latest`         |
-| arm64v8 | `rustdesk/rustdesk-server:latest-arm64v8` |
-
-您可以使用以下指令，直接透過 ``docker run`` 來啟動這些映像檔：
+**Or from the files of a release:**
 
 ```bash
-docker run --name hbbs --net=host -v "$PWD/data:/root" -d rustdesk/rustdesk-server:latest hbbs -r <relay-server-ip[:port]> 
-docker run --name hbbr --net=host -v "$PWD/data:/root" -d rustdesk/rustdesk-server:latest hbbr 
+sudo apt install ./sctgdesk-server-hbbs_*_amd64.deb ./sctgdesk-server-hbbr_*_amd64.deb ./sctgdesk-server-utils_*_amd64.deb
+# or: sudo dnf install ./sctgdesk-server-*.rpm
 ```
 
-或刪去 `--net=host`， 但 P2P 直接連線會無法運作。
+A first install on an empty data directory starts both services with a random key pair; options go in
+`/etc/default/sctgdesk-hbbs` and `-hbbr` (see [the deployment guide](docs/deployment.md), which also explains the
+migration from the former `rustdesk-server-*` packages: **do not purge them**). An upgrade restarts the services
+that were running. Data is in `/var/lib/rustdesk-server`, logs in
+`/var/log/rustdesk-server`; the units run as root.
 
-對於使用 SELinux 的系統，需要將 ``/root`` 替換為 ``/root:z``，以便容器正確運行。或者，也可以通過添加選項 ``--security-opt label=disable`` 完全禁用 SELinux 容器隔離。
+The repositories and the signing keys are described in [Package repositories](docs/repositories.md).
 
-```bash
-docker run --name hbbs -p 21115:21115 -p 21116:21116 -p 21116:21116/udp -p 21118:21118 -v "$PWD/data:/root" -d rustdesk/rustdesk-server:latest hbbs -r <relay-server-ip[:port]> 
-docker run --name hbbr -p 21117:21117 -p 21119:21119 -v "$PWD/data:/root" -d rustdesk/rustdesk-server:latest hbbr 
+### OpenWrt
+
+For OpenWrt 25.12 and later (`apk`), on x86\_64, ARM (aarch64, armv7) and MIPS (`mips_24kc` for ath79, `mipsel_24kc` for
+ramips) routers:
+
+```sh
+wget -O /etc/apk/keys/sctgdesk.rsa.pub https://sctg-development.github.io/sctgdesk-server/apk/sctgdesk.rsa.pub
+. /etc/openwrt_release        # DISTRIB_ARCH: the architecture of the packages of your router, for example mips_24kc
+echo "https://sctg-development.github.io/sctgdesk-server/apk/$DISTRIB_ARCH/APKINDEX.tar.gz" > /etc/apk/repositories.d/sctgdesk.list
+apk update && apk add sctgdesk-server-hbbs sctgdesk-server-hbbr
 ```
 
-`relay-server-ip` 參數是執行這些容器的伺服器的 IP 地址（或 DNS 名稱）。如果您為 `hbbr` 使用的端口不是 **21117**，則必須使用 **可選** 的 `port` 參數。
+Each program is a `procd` service configured with UCI (`/etc/config/sctgdesk-hbbs`). `hbbs` is about 13 MB on MIPS (built
+for size) and 33 MB on the other architectures: unless the flash has room, put it, and its data, on a USB disk or an
+extroot; `hbbr` is 3 MB. The `mips_24kc` build was tested on two real ath79 routers (QCA9558 and QCA956X); the other
+architectures were run under QEMU or on other hardware only. Older OpenWrt releases and other
+architectures can use the static binaries of a release. Details: [Package repositories](docs/repositories.md).
 
-您也可以使用 docker-compose 使用這個設定做為範例：
+### Binaries (Linux, Windows, macOS)
+
+The [releases](https://github.com/sctg-development/sctgdesk-server/releases) page also has zip archives with `hbbs`,
+`hbbr` and `rustdesk-utils` for Windows (amd64, arm64) and macOS (Intel, Apple Silicon), with `SHA256SUMS-*` files.
+Unpack, then run them from the directory where the data should live (see [First run](#first-run)).
+
+On **Windows** they can be installed with `winget install SCTG.SCTGDeskServer --scope machine` and run as services
+(`hbbs.exe --windows-service`, created with `sc.exe`): see [On Windows](docs/windows.md).
+
+The Windows executables are code-signed, free of charge, by [SignPath.io](https://signpath.io) with a certificate from
+the [SignPath Foundation](https://signpath.org). See [Code signing](#code-signing).
+
+### Docker
+
+Images are published on [Docker hub](https://hub.docker.com/r/sctg/sctgdesk-server/) as `sctg/sctgdesk-server`.
+Save as `docker-compose.yml`, replacing `sctgdesk.example.com` with the address of your server:
 
 ```yaml
-version: '3'
-
 networks:
-  rustdesk-net:
+  sctgdesk-net:
     external: false
 
 services:
   hbbs:
     container_name: hbbs
     ports:
+      - 21114:21114
       - 21115:21115
       - 21116:21116
       - 21116:21116/udp
       - 21118:21118
-    image: rustdesk/rustdesk-server:latest
-    command: hbbs -r rustdesk.example.com:21117
+    image: sctg/sctgdesk-server:latest
+    command: hbbs -r sctgdesk.example.com:21117
     volumes:
-      - ./data:/root
+      - ./data:/usr/local/share/sctgdesk
     networks:
-      - rustdesk-net
+      - sctgdesk-net
     depends_on:
       - hbbr
     restart: unless-stopped
@@ -101,247 +169,239 @@ services:
     ports:
       - 21117:21117
       - 21119:21119
-    image: rustdesk/rustdesk-server:latest
+    image: sctg/sctgdesk-server:latest
     command: hbbr
     volumes:
-      - ./data:/root
+      - ./data:/usr/local/share/sctgdesk
     networks:
-      - rustdesk-net
+      - sctgdesk-net
     restart: unless-stopped
 ```
 
-請編輯第 16 行，將其指向您的中繼伺服器 （監聽端口 21117 那一個）。 如果需要的話，您也可以編輯 volume  (第 18 和 33 行)。
+```bash
+mkdir -p data && docker compose up -d
+```
 
-（感謝 @lukebarone 和 @QuiGonLeong 協助提供 docker-compose 的設定範例）
+For SELinux, append `:z` to the volume, or use `--security-opt label=disable`. Without `--net=host` direct peer-to-peer
+connections cannot work (everything goes through the relay). A Helm chart is in `deploy/helm` (to be refactored) and
+an example manifest in `kubernetes/`.
 
-## 基於 S6-overlay 的映象檔
+### Ports
 
-這些映象檔是針對 `busybox:stable` 建置的，並添加了執行檔（hbbr 和 hbbs）以及 [S6-overlay](https://github.com/just-containers/s6-overlay)。 它們在以及這些 tags 在 [Docker hub](https://hub.docker.com/r/rustdesk/rustdesk-server-s6/) 可用：
+| Port | Protocol | Used by | Purpose |
+|---|---|---|---|
+| 21114 | TCP | `hbbs` | REST API, web console, API documentation (`--api-port`) |
+| 21115 | TCP | `hbbs` | NAT type test |
+| 21116 | TCP + **UDP** | `hbbs` | ID / rendezvous |
+| 21117 | TCP | `hbbr` | relay |
+| 21118 | TCP | `hbbs` | WebSocket (web client) |
+| 21119 | TCP | `hbbr` | WebSocket (web client) |
 
-| 架構      | version | image:tag                                    |
-| --------- | ------- | -------------------------------------------- |
-| multiarch | latest  | `rustdesk/rustdesk-server-s6:latest`         |
-| amd64     | latest  | `rustdesk/rustdesk-server-s6:latest-amd64`   |
-| i386      | latest  | `rustdesk/rustdesk-server-s6:latest-i386`    |
-| arm64v8   | latest  | `rustdesk/rustdesk-server-s6:latest-arm64v8` |
-| armv7     | latest  | `rustdesk/rustdesk-server-s6:latest-armv7`   |
-| multiarch | 2       | `rustdesk/rustdesk-server-s6:2`              |
-| amd64     | 2       | `rustdesk/rustdesk-server-s6:2-amd64`        |
-| i386      | 2       | `rustdesk/rustdesk-server-s6:2-i386`         |
-| arm64v8   | 2       | `rustdesk/rustdesk-server-s6:2-arm64v8`      |
-| armv7     | 2       | `rustdesk/rustdesk-server-s6:2-armv7`        |
-| multiarch | 2.0.0   | `rustdesk/rustdesk-server-s6:2.0.0`          |
-| amd64     | 2.0.0   | `rustdesk/rustdesk-server-s6:2.0.0-amd64`    |
-| i386      | 2.0.0   | `rustdesk/rustdesk-server-s6:2.0.0-i386`     |
-| arm64v8   | 2.0.0   | `rustdesk/rustdesk-server-s6:2.0.0-arm64v8`  |
-| armv7     | 2.0.0   | `rustdesk/rustdesk-server-s6:2.0.0-armv7`    |
+Open them on your firewall. The API and WebSocket ports should be behind a TLS reverse proxy on the Internet: see
+the [deployment guide](docs/deployment.md).
 
-強烈建議您使用 `multiarch` 映象檔 可以選擇使用 `major version` 或 `latest` tags。
+## First run
 
-S6-overlay 在此充當監督程序，保持兩個進程運行，因此使用此映象檔，您無需運行兩個獨立的容器。
-
-您可以直接使用以下命令使用 `docker run` 來啟動這個映象檔：
+`hbbs` and `hbbr` keep their data (key pair, SQLite database) in the **current directory**.
 
 ```bash
-docker run --name rustdesk-server \ 
-  --net=host \
-  -e "RELAY=rustdeskrelay.example.com" \
-  -e "ENCRYPTED_ONLY=1" \
-  -v "$PWD/data:/data" -d rustdesk/rustdesk-server-s6:latest
+mkdir -p /var/lib/sctgdesk && cd /var/lib/sctgdesk
+hbbr &
+hbbs -r relay.example.com &
 ```
 
-或刪去 `--net=host`， 但 P2P 直接連線會無法運作。
+On the first start `hbbs` creates `id_ed25519` (secret) and `id_ed25519.pub` (the **public key**, which you give to
+your clients). To make a key pair yourself, or to check one:
 
 ```bash
-docker run --name rustdesk-server \
-  -p 21115:21115 -p 21116:21116 -p 21116:21116/udp \
-  -p 21117:21117 -p 21118:21118 -p 21119:21119 \
-  -e "RELAY=rustdeskrelay.example.com" \
-  -e "ENCRYPTED_ONLY=1" \
-  -v "$PWD/data:/data" -d rustdesk/rustdesk-server-s6:latest
+rustdesk-utils genkeypair
+rustdesk-utils validatekeypair <public key> <secret key>
 ```
 
-或是您可以使用 docker-compose 文件:
+To refuse clients that do not have the key, start both servers with `-k <key>` (or `KEY=<key>`). Check that a
+server answers on all its ports with `rustdesk-utils doctor <server>`.
 
-```yaml
-version: '3'
+**Default admin.** The web console is at `http://<server>:21114/` and the API documentation at
+`http://<server>:21114/api/doc/`. A new database has the user `admin` with the password `Hello,world!`, which is
+public: **change it at the first login**.
 
-services:
-  rustdesk-server:
-    container_name: rustdesk-server
-    ports:
-      - 21115:21115
-      - 21116:21116
-      - 21116:21116/udp
-      - 21117:21117
-      - 21118:21118
-      - 21119:21119
-    image: rustdesk/rustdesk-server-s6:latest
-    environment:
-      - "RELAY=rustdesk.example.com:21117"
-      - "ENCRYPTED_ONLY=1"
-    volumes:
-      - ./data:/data
-    restart: unless-stopped
-```
+## Configuration
 
-對於此容器映象檔，您可以使用這些環境變數，**除了**以下**環境變數**部分指定的那些。
+`hbbs` and `hbbr` take options on the command line (`hbbs --help`) and from environment variables, or an `.env`
+file.
 
-| 環境變數       | 是否可選 | 敘述                                       |
-| -------------- | -------- | ------------------------------------------ |
-| RELAY          | 否       | 運行此容器的機器的 IP 地址/ DNS 名稱       |
-| ENCRYPTED_ONLY | 是       | 如果設置為 **"1"**，將不接受未加密的連接。 |
-| KEY_PUB        | 是       | 金鑰對中的公鑰（Public Key）               |
-| KEY_PRIV       | 是       | 金鑰對中的私鑰（Private Key）               |
+| variable | binary | description |
+| --- | --- | --- |
+| ALWAYS_USE_RELAY | hbbs | if set to **"Y"** disallows direct peer connection |
+| DB_URL | hbbs | path of the SQLite database (default `./db_v2.sqlite3`) |
+| LOGGED_IN_ONLY | hbbs | if set to **"Y"** only logged-in users can control a peer (same as `--logged-in-only`) |
+| ALLOW_REMOTE_BACKUP | hbbs | if set to **"Y"**, an administrator can download a backup (database, key pair, configuration) with `GET /api/backup` or from the console (same as `--allow-remote-backup`); off by default, see [the deployment guide](docs/deployment.md#download-a-backup) |
+| REQUIRE_KX_V1 | hbbs | if set to **"Y"** refuses clients that use the legacy (version 0) TCP key exchange (same as `--require-kx-v1`) |
+| DOWNGRADE_START_CHECK | hbbr | delay (in seconds) before downgrade check |
+| DOWNGRADE_THRESHOLD | hbbr | threshold of downgrade check (bit/ms) |
+| KEY | hbbs/hbbr | if set force the use of a specific key, if set to **"\_"** force the use of any key |
+| LIMIT_SPEED | hbbr | speed limit (in Mb/s) |
+| OAUTH2\_CONFIG_FILE | hbbs | path of the OAuth2 / OpenID Connect providers file (`oauth2.toml`) |
+| OAUTH2\_CREATE_USER | hbbs | if set to **"1"** create a user at the first login with a provider |
+| PORT | hbbs/hbbr | listening port (21116 for hbbs - 21117 for hbbr) |
+| HEALTH_PORT | hbbr | if set, hbbr answers `GET /livez` and `GET /readyz` (HTTP) on this port; off by default |
+| RELAY | hbbs | IP address/DNS name of the machines running hbbr (separated by comma) |
+| LOG_FORMAT | hbbs, hbbr | **"json"**: one JSON object per log line (`time`, `level`, `target`, `file`, `line`, `msg`); default: text |
+| RUST_LOG | all | set debug level (error|warn|info|debug|trace) |
+| ROCKET_SECRET_KEY | hbbs | key that signs the cookies of the API server (base64, 64 bytes). Default: generated at the first start in `secret_key.txt` next to the database |
+| S3CONFIG_FILE | hbbs | path of the software-update file (`s3config.toml`) |
+| SINGLE_BANDWIDTH | hbbr | max bandwidth for a single connection (in Mb/s) |
+| TOTAL_BANDWIDTH | hbbr | max total bandwidth (in Mb/s) |
 
-###  在基於 S6-overlay 的 Secret 管理
+### Only logged-in users can control
 
-您可以將金鑰對保存在 Docker volume 中，但最佳實踐建議不要將金鑰寫入文件系統；因此，我們提供了一些選項。
+`--logged-in-only` (or `LOGGED_IN_ONLY=Y`) makes `hbbs` ask the API server whether the token of the client is a live
+session before it connects two peers. Anyone can still register their device, but nobody can control a device
+without logging in. A client that is not logged in sees "The connection is not allowed. You have not logged in."; one
+whose session ended sees "Your session expired."
 
-在容器啟動時，會檢查金鑰對的是否存在（`/data/id_ed25519.pub` 和 `/data/id_ed25519`），如果其中一個金鑰不存在，則會從環境變數或 Docker Secret 重新生成它。
-然後檢查金鑰對的有效性：如果公鑰和私鑰不匹配，容器將停止運行。
-如果您未提供金鑰，`hbbs` 將為您產生一個，並將其放置在默認位置。
+### Login with GitHub, Dex or another OAuth2 provider
 
-#### 使用 ENV 存儲金鑰對
+Copy `oauth2.toml` and fill in the providers you use (each needs an application registered with the provider, whose
+callback is your API server). The provider types that can sign in are `Github`, `Dex` and the generic `Oauth2` (any
+standard OAuth2 / OpenID Connect provider: you give its addresses). The web console checks a file against the real
+provider before you save it. Then set `OAUTH2_CONFIG_FILE=oauth2.toml`, and `OAUTH2_CREATE_USER=1` to create the
+user at the first login. See the [deployment guide](docs/deployment.md#login-with-openid-connect-and-oauth2).
 
-您可以使用 Docker 環境變數來儲存金鑰。只需按照以下範例操作：
+### Updates of the client
+
+The clients can look for new versions on your API server instead of GitHub: it answers
+`POST /api/software/version/latest` (the check of current RustDesk clients) and `GET /api/software/releases/latest`.
+The latest version and the download links are read from `s3config.toml` (S3-compatible storage), see
+[the REST API](docs/api.md#software-update-endpoints).
+
+## Clients
+
+*   **Official RustDesk clients** work with this server: give them your server and your public key.
+*   **The SCTGDesk client** is upstream RustDesk plus our overlay (name, icons, default servers and key). You build it
+    for your own servers, see [custom builds](docs/custom-builds.md#the-client). The **web client** is built from
+    the same overlay.
+
+## Support SCTGDesk
+
+SCTGDesk is free and stays free. It is also maintained by a very small team, in its spare time, and it is easy to
+forget that someone is behind a `docker pull`.
+
+**What the work actually is.** Following every upstream RustDesk release and keeping the server compatible with
+official clients; the encrypted TCP/WebSocket key exchange and the web client that upstream does not provide;
+building, signing and testing packages for five platforms (including MIPS routers, which means real hardware);
+publishing the apt, dnf and apk repositories; answering issues; and security fixes.
+
+**If SCTGDesk saves you time or runs something your business depends on, please consider supporting it:**
+
+*   **Companies and teams**: if you run SCTGDesk for your staff, your customers or your products, sponsorship is the
+    most direct way to make sure the project is still maintained in two years. It also lets us prioritise the
+    features and fixes you ask for.
+*   **Individuals and home labs**: even a small monthly amount tells us the work is worth continuing.
+
+<!-- Adjust to match the tiers configured on https://github.com/sponsors/sctg-development -->
+
+| | What you get |
+|---|---|
+| **Any amount** | Our thanks, and your name (if you wish) in [SPONSORS.md](SPONSORS.md) |
+| **Supporter** | Your name or logo in this README |
+| **Business** | Logo and link in this README and on the documentation site, and priority attention to your issues |
+
+**[Become a sponsor on GitHub](https://github.com/sponsors/sctg-development)**
+
+**No money? You can still help.**
+
+*   Star the repository: it is how other people find the project.
+*   Tell us how you use it in [Discussions](https://github.com/sctg-development/sctgdesk-server/discussions) or
+    [ADOPTERS.md](ADOPTERS.md) (company names are optional).
+*   Report a bug with the logs, test a pre-release, improve the documentation or a translation.
+*   Package SCTGDesk for a distribution we do not cover yet.
+
+### Sponsors
+
+<!-- Add sponsors here, with their agreement. -->
+
+Thank you to everyone who supports the project, and in particular to
+[@KardelSniper](https://github.com/KardelSniper), our first sponsor.
+
+## Build it yourself
+
+You need a Rust toolchain and, for the web console, Node.js 20.
 
 ```bash
-docker run --name rustdesk-server \ 
-  --net=host \
-  -e "RELAY=rustdeskrelay.example.com" \
-  -e "ENCRYPTED_ONLY=1" \
-  -e "DB_URL=/db/db_v2.sqlite3" \
-  -e "KEY_PRIV=FR2j78IxfwJNR+HjLluQ2Nh7eEryEeIZCwiQDPVe+PaITKyShphHAsPLn7So0OqRs92nGvSRdFJnE2MSyrKTIQ==" \
-  -e "KEY_PUB=iEyskoaYRwLDy5+0qNDqkbPdpxr0kXRSZxNjEsqykyE=" \
-  -v "$PWD/db:/db" -d rustdesk/rustdesk-server-s6:latest
+git clone --recurse-submodules https://github.com/sctg-development/sctgdesk-server
+cd sctgdesk-server
+export DATABASE_URL=sqlite://$(pwd)/db_v2.sqlite3     # the sqlx macros check queries at compile time
+cargo build --release --locked                         # hbbs, hbbr, rustdesk-utils in target/release
 ```
 
-```yaml
-version: '3'
+Set `SCTGDESK_SKIP_WEB_BUILD=1` to build without Node.js (the console is then a placeholder). The
+[developer manual](https://sctg-development.github.io/sctgdesk-server/) covers building, testing, custom server and
+client builds, packaging, releases and syncing with upstream.
 
-services:
-  rustdesk-server:
-    container_name: rustdesk-server
-    ports:
-      - 21115:21115
-      - 21116:21116
-      - 21116:21116/udp
-      - 21117:21117
-      - 21118:21118
-      - 21119:21119
-    image: rustdesk/rustdesk-server-s6:latest
-    environment:
-      - "RELAY=rustdesk.example.com:21117"
-      - "ENCRYPTED_ONLY=1"
-      - "DB_URL=/db/db_v2.sqlite3"
-      - "KEY_PRIV=FR2j78IxfwJNR+HjLluQ2Nh7eEryEeIZCwiQDPVe+PaITKyShphHAsPLn7So0OqRs92nGvSRdFJnE2MSyrKTIQ=="
-      - "KEY_PUB=iEyskoaYRwLDy5+0qNDqkbPdpxr0kXRSZxNjEsqykyE="
-    volumes:
-      - ./db:/db
-    restart: unless-stopped
-```
+## Screenshots
 
-#### 使用 Docker Secret 來儲存金鑰對
+### Webconsole
 
-您還可以使用 Docker Secret來儲存金鑰。
-如果您使用 **docker-compose** 或 **docker swarm**，這很有用。
-只需按照以下示例操作：
+<img width="1085" alt="login" src="https://github.com/sctg-development/sctgdesk-server/assets/165936401/fe72a374-8a98-4606-8632-3d919f9317c9">
 
-```bash
-cat secrets/id_ed25519.pub | docker secret create key_pub -
-cat secrets/id_ed25519 | docker secret create key_priv -
-docker service create --name rustdesk-server \
-  --secret key_priv --secret key_pub \
-  --net=host \
-  -e "RELAY=rustdeskrelay.example.com" \
-  -e "ENCRYPTED_ONLY=1" \
-  -e "DB_URL=/db/db_v2.sqlite3" \
-  --mount "type=bind,source=$PWD/db,destination=/db" \
-  rustdesk/rustdesk-server-s6:latest
-```
+<img width="1285" alt="dashboard" src="https://github.com/sctg-development/sctgdesk-api-server/assets/165936401/0bb148d6-8723-491f-88c5-b98331d64f61">
 
-```yaml
-version: '3'
+<img width="1085" alt="devices" src="https://github.com/sctg-development/sctgdesk-server/assets/165936401/6ae55861-f65c-4950-a068-f22eef3ad81a">
 
-services:
-  rustdesk-server:
-    container_name: rustdesk-server
-    ports:
-      - 21115:21115
-      - 21116:21116
-      - 21116:21116/udp
-      - 21117:21117
-      - 21118:21118
-      - 21119:21119
-    image: rustdesk/rustdesk-server-s6:latest
-    environment:
-      - "RELAY=rustdesk.example.com:21117"
-      - "ENCRYPTED_ONLY=1"
-      - "DB_URL=/db/db_v2.sqlite3"
-    volumes:
-      - ./db:/db
-    restart: unless-stopped
-    secrets:
-      - key_pub
-      - key_priv
+<img width="1084" alt="users" src="https://github.com/sctg-development/sctgdesk-server/assets/165936401/8d225841-43f5-44f4-8d41-5b6ca3324096">
 
-secrets:
-  key_pub:
-    file: secrets/id_ed25519.pub
-  key_priv:
-    file: secrets/id_ed25519      
-```
+<img width="1087" alt="groups" src="https://github.com/sctg-development/sctgdesk-server/assets/165936401/d84ce3d3-1d19-4765-883f-001f313a4a1e">
 
-## 如何建立金鑰對
+<img width="1089" alt="address books" src="https://github.com/sctg-development/sctgdesk-server/assets/165936401/db13010b-077a-4e14-943b-9d8de3266f82">
 
-加密需要一對金鑰；您可以按照前面所述提供它，但需要一種生成金鑰對的方法。
+<img width="730" alt="rules" src="https://github.com/sctg-development/sctgdesk-api-server/assets/165936401/3a990deb-d8bb-4725-a47d-435ec3667fee">
 
-您可以使用以下命令生成一對金鑰：
+<img width="621" alt="add rules" src="https://github.com/sctg-development/sctgdesk-api-server/assets/165936401/355f3903-2b54-4b08-abd0-e33c84a260ed">
 
-```bash
-/usr/bin/rustdesk-utils genkeypair
-```
+### Api documentation
 
-如果您沒有（或不想）在系統上安裝 `rustdesk-utils` 套件，您可以使用 Docker執行相同的命令：
+<img width="1502" alt="apidoc" src="https://github.com/sctg-development/sctgdesk-server/assets/165936401/88fe7910-fe62-43e5-a16c-70dc1201e040">
 
-```bash
-docker run --rm --entrypoint /usr/bin/rustdesk-utils  rustdesk/rustdesk-server-s6:latest genkeypair
-```
+### In the client
 
-輸出將類似於以下內容：
+<img width="913" alt="client 1" src="https://github.com/sctg-development/sctgdesk-server/assets/165936401/1b253577-dce2-4163-9a49-ba4b3da37812">
 
-```text
-Public Key:  8BLLhtzUBU/XKAH4mep3p+IX4DSApe7qbAwNH9nv4yA=
-Secret Key:  egAVd44u33ZEUIDTtksGcHeVeAwywarEdHmf99KM5ajwEsuG3NQFT9coAfiZ6nen4hfgNICl7upsDA0f2e/jIA==
-```
+<img width="923" alt="client 2" src="https://github.com/sctg-development/sctgdesk-server/assets/165936401/c49b3aba-b13f-4b15-a69c-d492a90e774a">
 
-## .deb 套件
+<img width="927" alt="client 3" src="https://github.com/sctg-development/sctgdesk-server/assets/165936401/f447f5fa-bc77-4bc6-858a-c6cadf9b7f6c">
 
-每個執行檔都有單獨的 .deb 套件可供使用，您可以在 [releases](https://github.com/rustdesk/rustdesk-server/releases) 中找到它們。
-這些套件適用於以下發行版：
+## Security
 
-- Ubuntu 22.04 LTS
-- Ubuntu 20.04 LTS
-- Ubuntu 18.04 LTS
-- Debian 11 bullseye
-- Debian 10 buster
+*   The embedded API server is not protected against abuse: put a TLS reverse proxy (HAProxy, NGINX, Caddy...) in front
+    of it, and of the WebSocket ports. A HAProxy example is in the [deployment guide](docs/deployment.md#tls-reverse-proxy).
+*   Change the default admin password, keep `id_ed25519` secret and back it up: changing it makes every client reject
+    your server.
+*   Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
-## ENV 環境參數
+## Code signing
 
-可以使用這些 ENV 參數來配置 hbbs 和 hbbr。
-您可以像往常一樣指定參數，或者使用 .env 文件。
+Free code signing for the Windows executables of the releases is provided by [SignPath.io](https://signpath.io), with a
+certificate from the [SignPath Foundation](https://signpath.org). Thank you to SignPath for supporting open source
+projects with this service: a signed program shows its publisher and lets Windows (SmartScreen) and antivirus software
+check that it was not modified after the build.
 
-| 參數                  | 執行檔    | 敘述                                                                 |
-| --------------------- | --------- | -------------------------------------------------------------------- |
-| ALWAYS_USE_RELAY      | hbbs      | 如果設為 **"Y"**，禁止直接點對點連接                                 |
-| DB_URL                | hbbs      | 資料庫的路徑                                                         |
-| DOWNGRADE_START_CHECK | hbbr      | 降級檢查之前的延遲時間（以秒為單位）                                 |
-| DOWNGRADE_THRESHOLD   | hbbr      | 降級檢查的閾值（bit/ms）                                             |
-| KEY                   | hbbs/hbbr | 如果設置了，將強制使用特定金鑰，如果設為 **"_"**，則強制使用任何金鑰 |
-| LIMIT_SPEED           | hbbr      | 速度限制（以Mb/s為單位）                                             |
-| PORT                  | hbbs/hbbr | 監聽端口（hbbs為21116，hbbr為21117）                                 |
-| RELAY_SERVERS         | hbbs      | 運行hbbr的機器的IP地址/DNS名稱（用逗號分隔）                         |
-| RUST_LOG              | all       | 設定 debug level (error\|warn\|info\|debug\|trace)                   |
-| SINGLE_BANDWIDTH      | hbbr      | 單個連接的最大頻寬（以Mb/s為單位）                                   |
-| TOTAL_BANDWIDTH       | hbbr      | 最大總頻寬（以Mb/s為單位）                                           |
+*   The files are built from the source of this repository by the GitHub Actions workflows (`.github/workflows/`), then
+    sent to SignPath from the same run: SignPath checks that they come from this repository.
+*   The macOS programs are signed and notarized with the Apple Developer ID of the maintainers.
+*   Check the SHA-256 sums published with each release before running a downloaded binary.
+
+## License and source code
+
+SCTGDesk is distributed under the [GNU Affero General Public License v3](LICENSE). The source code of every release
+is in this repository, at the tag of that release. If you modify this software and let other people use it over a
+network, section 13 of the license requires you to offer them the corresponding source code of your modified version.
+
+## Contributing
+
+[Developer manual](https://sctg-development.github.io/sctgdesk-server/) · [CONTRIBUTING.md](CONTRIBUTING.md) ·
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md). For general self-hosting questions, the
+[RustDesk documentation](https://rustdesk.com/docs/en/self-host/) also applies.
+
+If you like this work, consider giving it a star, or
+[sponsoring it](https://github.com/sponsors/sctg-development).

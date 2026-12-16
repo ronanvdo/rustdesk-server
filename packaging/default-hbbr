@@ -1,0 +1,11 @@
+# Options of rustdesk-hbbr.service, read before the unit starts it. Kept by the package when you edit it.
+# Keep this file readable by root only (mode 600): it can hold the key. Then: systemctl restart rustdesk-hbbr
+# HBBR_ARGS replaces the default arguments of the unit; the other lines are environment variables of the program.
+# HBBR_ARGS=-k _
+# HEALTH_PORT=21110
+# RUST_LOG=info
+# LOG_FORMAT=json
+# PORT is the port of hbbs, hbbr listens on PORT+1 (default 21116 -> 21117). To set the port of hbbr itself use
+# HBBR_ARGS=-p <port>.
+# KEY=<private key>: ignored while HBBR_ARGS holds "-k _" (the default, key read from id_ed25519); set
+# HBBR_ARGS=-k <your-key> instead, or leave both alone.
