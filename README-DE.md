@@ -16,64 +16,67 @@
 [![CI](https://github.com/sctg-development/sctgdesk-server/actions/workflows/ci.yml/badge.svg)](https://github.com/sctg-development/sctgdesk-server/actions/workflows/ci.yml)
 [![Sponsor](https://img.shields.io/badge/sponsor-sctg--development-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/sctg-development)
 
-**Ein vollständiger selbstgehosteter Remote-Desktop-Server: der RustDesk-Server plus die REST-API, Webkonsole, Webclient und
-Pakete für Linux, OpenWrt, Windows und macOS, die vom Open-Source-Upstream nicht ausgeliefert werden.**
+**A complete self-hosted remote-desktop server: the RustDesk server, plus the REST API, web console, web client and
+packages for Linux, OpenWrt, Windows and macOS that the open-source upstream does not ship.**
 
-SCTGDesk ist ein selbstgehosteter Remote-Desktop-Server mit eigenen Clients, abgeleitet von[RustDesk](https://github.com/rustdesk/rustdesk). Es handelt sich um freie Software unter der**AGPL-3.0**.
+SCTGDesk is a self-hosted remote-desktop server, with its own clients, derived from
+[RustDesk](https://github.com/rustdesk/rustdesk). It is free software under the **AGPL-3.0**.
 
-> **SCTGDesk ist ein unabhängiges Projekt. Es ist weder mit dem RustDesk-Projekt verbunden, davon unterstützt noch gefördert
-> oder Purslane Ltd.**"RustDesk" ist der Name dieses Projekts; er wird hier nur verwendet, um auszudrücken, was diese Software ist
-> abgeleitet von und kompatibel mit.
+> **SCTGDesk is an independent project. It is not affiliated with, endorsed by or sponsored by the RustDesk project
+> or Purslane Ltd.** "RustDesk" is the name of that project; it is used here only to say what this software is
+> derived from and compatible with.
 
-Dieses Repository ist das gesamte Projekt: der Server, der API-Server, die Webkonsole und das Client-Overlay. Es ersetzt
-Die ehemaligen Repositories`sctgdesk-api-server`und`sctgdesk`, die archiviert sind.
+This repository is the whole project: the server, the API server, the web console and the client overlay. It replaces
+the former repositories `sctgdesk-api-server` and `sctgdesk`, which are archived.
 
-> **Mit SCTGDesk? Erzähl uns.**Das Bild wurde mehr als 100.000 Mal abgezogen, aber von nur wenigen von Ihnen hören wir. 
-> Ein Stern, eine Linie in[Diskussionen](https://github.com/sctg-development/sctgdesk-server/discussions)oder ein Eintrag in[ADOPTERS.md](ADOPTERS.md)Es dauert einen Moment und sagt uns, dass die Arbeit nützlich ist. 
-> Wenn Ihr Team darauf angewiesen ist, lesen Sie bitte[SCTGDesk unterstützen](#support-sctgdesk).
+> **Using SCTGDesk? Tell us.** The image has been pulled more than 100,000 times, but we hear from very few of you.
+> A star, a line in [Discussions](https://github.com/sctg-development/sctgdesk-server/discussions) or an entry in
+> [ADOPTERS.md](ADOPTERS.md) takes a minute and tells us the work is useful.
+> If your team depends on it, please read [Support SCTGDesk](#support-sctgdesk).
 
-## Was du bekommst
+## What you get
 
-*   Der RustDesk-Server:`hbbs`(ID und Rendezvous-Server) und`hbbr`(Staffel), plus`rustdesk-utils`(Schlüsselpaare, 
-    Konnektivitätsprüfung). Kompatibel mit den offiziellen RustDesk-Clients.
-*   Die Serverseite der**verschlüsselte TCP- und WebSocket-Verbindung**(Schlüsselaustauschversionen 0 und 1), die die
-    Open-Source-Upstream-Server wird nicht implementiert. Das ist es, was die**Webclient**Arbeit.
-*   A**REST API**eingebettet in`hbbs`, kompatibel mit den Clients: Login (Passwort, OpenID Connect / OAuth2: 
-    GitHub, Dex oder jeder Standard-OAuth2-Anbieter), Sitzungen, die einen Neustart überstehen, persönliche und geteilte Adressbücher (pro Benutzer und
-    pro Gruppe, nur Lese-/Schreib- / Admin-Optionen), Benutzer und Gruppen, Software-Update-Endpunkte.
-*   A**Webkonsole**um all das zu verwalten, sowie interaktive API-Dokumentation.
-*   A**Verbindungshistorie**mit einer Anmerkung zu jeder Verbindung (was gemacht wurde), durchsuchbar und exportierbar in CSV, ausgefüllt von den RustDesk-Clients.
-*   Eine Option, eine nicht authentifizierte Kontrolle abzulehnen (`--logged-in-only`).
-*   A**Client**(`client/`): Upstream RustDesk plus ein kleines Overlay, das zum Build-Zeitpunkt mit Ihrem Namen, Servern und
-    Schlüssel; und eine**Webclient**.
+*   The RustDesk server: `hbbs` (ID and rendezvous server) and `hbbr` (relay), plus `rustdesk-utils` (key pairs,
+    connectivity check). Compatible with the official RustDesk clients.
+*   The server side of the **encrypted TCP and WebSocket connection** (key exchange versions 0 and 1), which the
+    open-source upstream server does not implement. This is what makes the **web client** work.
+*   A **REST API** embedded in `hbbs`, compatible with the clients: login (password, OpenID Connect / OAuth2:
+    GitHub, Dex or any standard OAuth2 provider), sessions that survive a restart, personal and shared address books (per user and
+    per group, read-only / read-write / admin), users and groups, software-update endpoints.
+*   A **web console** to manage all of that, and interactive API documentation.
+*   A **connection history** with a note on each connection (what was done), searchable and exportable to CSV, filled by the RustDesk clients.
+*   An option to refuse unauthenticated control (`--logged-in-only`).
+*   A **client** (`client/`): upstream RustDesk plus a small overlay, branded at build time with your name, servers and
+    key; and a **web client**.
 
-## Ein Server, jede Plattform
+## One server, every platform
 
-Derselbe Server läuft auf einem Rechenzentrum, einem Windows-Server, einem Mac, einem Raspberry Pi oder einem Router vom selben Gerät aus
-Veröffentlichung, mit den Formaten, die jede Plattform erwartet:
+The same server runs on a data-centre machine, a Windows server, a Mac, a Raspberry Pi or a router, from the same
+release, with the formats each platform expects:
 
-| Plattform | Architekturen | Wie man es bekommt |
+| Platform | Architectures | How to get it |
 |---|---|---|
-|**Linux**| amd64, arm64, armv7 (ARMHF) |`deb`und`rpm`Pakete,**Signierte APT- und DNF-Repositories**, statische Binärdate, Docker-Abbild (amd64, arm64) |
-|**OpenWrt**25,12+ | x86\_64, aarch64, armv7,**MIPS Big Endian**(ath79) und**MIPS Little Endian**(Ramips) |**unterzeichnet`apk`Repository**, mit einem`procd`Service und UCI-Konfiguration |
-|**Windows**| amd64, arm64 | zip,**Winget**, und**native Windows-Dienste**(`sc.exe`) |
-|**macOS**| Intel, Apple Silicon | zip |
+| **Linux** | amd64, arm64, armv7 (armhf) | `deb` and `rpm` packages, **signed apt and dnf repositories**, static binaries, Docker image (amd64, arm64) |
+| **OpenWrt** 25.12+ | x86\_64, aarch64, armv7, **MIPS big endian** (ath79) and **MIPS little endian** (ramips) | **signed `apk` repository**, with a `procd` service and UCI configuration |
+| **Windows** | amd64, arm64 | zip, **winget**, and **native Windows services** (`sc.exe`) |
+| **macOS** | Intel, Apple Silicon | zip |
 
-Jede Linux- und OpenWrt-Binärdatei ist**statisch**(MUSL): Keine Bibliothek zu installieren, dieselbe Datei auf jeder Distribution.
+Every Linux and OpenWrt binary is **static** (musl): no library to install, the same file on any distribution.
 
-Kompatibilität steht an erster Stelle: Der Server muss weiterhin mit offiziellen RustDesk-Clients und unseren Änderungen im Upstream funktionieren
-Dateien werden klein gehalten, damit neue Upstream-Releases zusammengeführt werden können.
+Compatibility comes first: the server must keep working with official RustDesk clients, and our changes to upstream
+files are kept small so that new upstream releases can be merged.
 
-## Installieren
+## Install
 
-Such dir einen aus. Was auch immer du wählst, du brauchst einen**Schlüsselpaar**und die Ports darunter.
+Pick one. Whatever you choose, you need a **key pair** and the ports below.
 
-### Linux-Pakete (deb, rpm) und Paket-Repositories
+### Linux packages (deb, rpm) and package repositories
 
-Jede Veröffentlichung hat`sctgdesk-server-hbbs`,`sctgdesk-server-hbbr`und`sctgdesk-server-utils`für**amd64**,**arm64**und**armv7**(32-Bit-ARM,`armhf`), als`.deb`und`.rpm`, aufgebaut aus statischen Musl-Binärdateien (keine Bibliotheksabhängigkeit). Sie
-ersetzen Sie den erstgenannten`rustdesk-server-*`Pakete.
+Each release has `sctgdesk-server-hbbs`, `sctgdesk-server-hbbr` and `sctgdesk-server-utils` for **amd64**, **arm64** and
+**armv7** (32-bit ARM, `armhf`), as `.deb` and `.rpm`, built from static musl binaries (no library dependency). They
+replace the former `rustdesk-server-*` packages.
 
-**Aus den signierten Repositories**(Updates mit dem System):
+**From the signed repositories** (updates with the system):
 
 ```bash
 # Debian, Ubuntu
@@ -87,23 +90,25 @@ sudo apt update && sudo apt install sctgdesk-server-hbbs sctgdesk-server-hbbr
 sudo dnf install sctgdesk-server-hbbs sctgdesk-server-hbbr
 ```
 
-**Oder aus den Dateien einer Veröffentlichung:**
+**Or from the files of a release:**
 
 ```bash
 sudo apt install ./sctgdesk-server-hbbs_*_amd64.deb ./sctgdesk-server-hbbr_*_amd64.deb ./sctgdesk-server-utils_*_amd64.deb
 # or: sudo dnf install ./sctgdesk-server-*.rpm
 ```
 
-Eine erste Installation in einem leeren Datenverzeichnis startet beide Dienste mit einem zufälligen Schlüsselpaar; Optionen gehen in`/etc/default/sctgdesk-hbbs`und`-hbbr`(siehe[Der Bereitstellungsleitfaden](docs/deployment.md), was auch die
-Migration aus dem ehemaligen`rustdesk-server-*`Pakete:**Lösche sie nicht**). Ein Upgrade startet die Dienste neu
-die laufen. Daten sind drin`/var/lib/rustdesk-server`, anmeldet sich`/var/log/rustdesk-server`; Die Einheiten laufen als Root.
+A first install on an empty data directory starts both services with a random key pair; options go in
+`/etc/default/sctgdesk-hbbs` and `-hbbr` (see [the deployment guide](docs/deployment.md), which also explains the
+migration from the former `rustdesk-server-*` packages: **do not purge them**). An upgrade restarts the services
+that were running. Data is in `/var/lib/rustdesk-server`, logs in
+`/var/log/rustdesk-server`; the units run as root.
 
-Die Repositories und die Signierschlüssel sind beschrieben in[Paket-Repositories](docs/repositories.md).
+The repositories and the signing keys are described in [Package repositories](docs/repositories.md).
 
 ### OpenWrt
 
-Für OpenWrt 25.12 und höher (`apk`), auf x86\_64, ARM (aarch64, armv7) und MIPS (`mips_24kc`Für ath79,`mipsel_24kc`für
-RAMIPS)-Router:
+For OpenWrt 25.12 and later (`apk`), on x86\_64, ARM (aarch64, armv7) and MIPS (`mips_24kc` for ath79, `mipsel_24kc` for
+ramips) routers:
 
 ```sh
 wget -O /etc/apk/keys/sctgdesk.rsa.pub https://sctg-development.github.io/sctgdesk-server/apk/sctgdesk.rsa.pub
@@ -112,27 +117,28 @@ echo "https://sctg-development.github.io/sctgdesk-server/apk/$DISTRIB_ARCH/APKIN
 apk update && apk add sctgdesk-server-hbbs sctgdesk-server-hbbr
 ```
 
-Jedes Programm ist ein`procd`Service, konfiguriert mit UCI (`/etc/config/sctgdesk-hbbs`).`hbbs`ist etwa 13 MB auf MIPS (gebaut)
-für die Größe) und 33 MB auf den anderen Architekturen: sofern der Flash keinen Platz hat, legen Sie ihn und seine Daten auf eine USB-Festplatte oder eine
-Extroot;`hbbr`ist 3 MB. Die`mips_24kc`Build wurde auf zwei echten ATH79-Routern getestet (QCA9558 und QCA956X); der andere
-Architekturen wurden ausschließlich unter QEMU oder auf anderer Hardware ausgetragen. Ältere OpenWrt-Versionen und andere
-Architekturen können die statischen Binärdateien einer Version verwenden. Details:[Paket-Repositories](docs/repositories.md).
+Each program is a `procd` service configured with UCI (`/etc/config/sctgdesk-hbbs`). `hbbs` is about 13 MB on MIPS (built
+for size) and 33 MB on the other architectures: unless the flash has room, put it, and its data, on a USB disk or an
+extroot; `hbbr` is 3 MB. The `mips_24kc` build was tested on two real ath79 routers (QCA9558 and QCA956X); the other
+architectures were run under QEMU or on other hardware only. Older OpenWrt releases and other
+architectures can use the static binaries of a release. Details: [Package repositories](docs/repositories.md).
 
-### Binärdateien (Linux, Windows, macOS)
+### Binaries (Linux, Windows, macOS)
 
-Die[Veröffentlichungen](https://github.com/sctg-development/sctgdesk-server/releases)Die Seite verfügt außerdem über ZIP-Archive mit`hbbs`,`hbbr`und`rustdesk-utils`für Windows (amd64, arm64) und macOS (Intel, Apple Silicon), mit`SHA256SUMS-*`Dateien. 
-Entpacken Sie sie und führen Sie sie dann aus dem Verzeichnis aus, in dem sich die Daten befinden sollten (siehe[Erster Lauf](#first-run)).
+The [releases](https://github.com/sctg-development/sctgdesk-server/releases) page also has zip archives with `hbbs`,
+`hbbr` and `rustdesk-utils` for Windows (amd64, arm64) and macOS (Intel, Apple Silicon), with `SHA256SUMS-*` files.
+Unpack, then run them from the directory where the data should live (see [First run](#first-run)).
 
-On**Windows**Sie können installiert werden mit`winget install SCTG.SCTGDeskServer --scope machine`und als Dienste betrieben werden
-(`hbbs.exe --windows-service`, erstellt mit`sc.exe`): siehe[Unter Windows](docs/windows.md).
+On **Windows** they can be installed with `winget install SCTG.SCTGDeskServer --scope machine` and run as services
+(`hbbs.exe --windows-service`, created with `sc.exe`): see [On Windows](docs/windows.md).
 
-Die Windows-ausführbaren Dateien werden kostenlos von[SignPath.io](https://signpath.io)mit einem Zertifikat von
-Die[SignPath-Stiftung](https://signpath.org). Siehe[Code-Zeichen](#code-signing).
+The Windows executables are code-signed, free of charge, by [SignPath.io](https://signpath.io) with a certificate from
+the [SignPath Foundation](https://signpath.org). See [Code signing](#code-signing).
 
 ### Docker
 
-Bilder werden veröffentlicht am[Docker-Hub](https://hub.docker.com/r/sctg/sctgdesk-server/)als`sctg/sctgdesk-server`. 
-Speichern als`docker-compose.yml`, als Ersatz`sctgdesk.example.com`Mit der Adresse Ihres Servers:
+Images are published on [Docker hub](https://hub.docker.com/r/sctg/sctgdesk-server/) as `sctg/sctgdesk-server`.
+Save as `docker-compose.yml`, replacing `sctgdesk.example.com` with the address of your server:
 
 ```yaml
 networks:
@@ -176,27 +182,27 @@ services:
 mkdir -p data && docker compose up -d
 ```
 
-Für SELinux fügen Sie hinzu`:z`auf das Volumen oder Verwenden`--security-opt label=disable`. Ohne`--net=host`Direkte Peer-to-Peer
-Verbindungen funktionieren nicht (alles läuft durch das Relais). Ein Helmdiagramm ist in`deploy/helm`(zu refaktorisieren) und
-ein Beispielmanifest in`kubernetes/`.
+For SELinux, append `:z` to the volume, or use `--security-opt label=disable`. Without `--net=host` direct peer-to-peer
+connections cannot work (everything goes through the relay). A Helm chart is in `deploy/helm` (to be refactored) and
+an example manifest in `kubernetes/`.
 
 ### Ports
 
-| Port | Protokoll | Verwendet von | Zweck |
+| Port | Protocol | Used by | Purpose |
 |---|---|---|---|
-| 21114 | TCP |`hbbs`| REST API, Webkonsole, API-Dokumentation (`--api-port`) |
-| 21115 | TCP |`hbbs`| NAT-Typtest |
-| 21116 | TCP +**UDP**|`hbbs`| ID / Rendezvous |
-| 21117 | TCP |`hbbr`| Relay |
-| 21118 | TCP |`hbbs`| WebSocket (Webclient) |
-| 21119 | TCP |`hbbr`| WebSocket (Webclient) |
+| 21114 | TCP | `hbbs` | REST API, web console, API documentation (`--api-port`) |
+| 21115 | TCP | `hbbs` | NAT type test |
+| 21116 | TCP + **UDP** | `hbbs` | ID / rendezvous |
+| 21117 | TCP | `hbbr` | relay |
+| 21118 | TCP | `hbbs` | WebSocket (web client) |
+| 21119 | TCP | `hbbr` | WebSocket (web client) |
 
-Öffnen Sie sie in Ihrer Firewall. Die API- und WebSocket-Ports sollten hinter einem TLS-Reverse-Proxy im Internet liegen: siehe
-Die[Bereitstellungsleitfaden](docs/deployment.md).
+Open them on your firewall. The API and WebSocket ports should be behind a TLS reverse proxy on the Internet: see
+the [deployment guide](docs/deployment.md).
 
-## Erster Lauf
+## First run
 
-`hbbs`und`hbbr`Bewahren Sie ihre Daten (Schlüsselpaar, SQLite-Datenbank) in der**Aktuelles Verzeichnis**.
+`hbbs` and `hbbr` keep their data (key pair, SQLite database) in the **current directory**.
 
 ```bash
 mkdir -p /var/lib/sctgdesk && cd /var/lib/sctgdesk
@@ -204,117 +210,123 @@ hbbr &
 hbbs -r relay.example.com &
 ```
 
-Beim ersten Start`hbbs`erstellt`id_ed25519`(geheim) und`id_ed25519.pub`(die**Öffentlicher Schlüssel**, die du gibst
-Ihre Kunden). Um selbst ein Schlüsselpaar zu erstellen oder eines zu überprüfen:
+On the first start `hbbs` creates `id_ed25519` (secret) and `id_ed25519.pub` (the **public key**, which you give to
+your clients). To make a key pair yourself, or to check one:
 
 ```bash
 rustdesk-utils genkeypair
 rustdesk-utils validatekeypair <public key> <secret key>
 ```
 
-Um Clients abzulehnen, die den Schlüssel nicht haben, starten Sie beide Server mit`-k <key>`(oder`KEY=<key>`). Überprüfen Sie, dass ein
-Der Server antwortet auf allen seinen Ports mit`rustdesk-utils doctor <server>`.
+To refuse clients that do not have the key, start both servers with `-k <key>` (or `KEY=<key>`). Check that a
+server answers on all its ports with `rustdesk-utils doctor <server>`.
 
-**Standard-Admin.**Die Webkonsole ist bei`http://<server>:21114/`und die API-Dokumentation unter`http://<server>:21114/api/doc/`. Eine neue Datenbank hat den Benutzer`admin`mit dem Passwort`Hello,world!`, was ist
-Öffentlichkeit:**Ändern Sie es beim ersten Login**.
+**Default admin.** The web console is at `http://<server>:21114/` and the API documentation at
+`http://<server>:21114/api/doc/`. A new database has the user `admin` with the password `Hello,world!`, which is
+public: **change it at the first login**.
 
-## Konfiguration
+## Configuration
 
-`hbbs`und`hbbr`Optionen auf der Befehlszeile wählen (`hbbs --help`) und aus Umweltvariablen, oder einem`.env`Akte.
+`hbbs` and `hbbr` take options on the command line (`hbbs --help`) and from environment variables, or an `.env`
+file.
 
-| Variable | Binärsystem | Beschreibung |
+| variable | binary | description |
 | --- | --- | --- |
-| ALWAYS_USE_RELAY | HBBS | wenn auf eingestellt**"Y"**Direkte Peer-Verbindung wird nicht erlaubt |
-| DB_URL | hbbs | Pfad der SQLite-Datenbank (Standard`./db_v2.sqlite3`) |
-| LOGGED_IN_ONLY | HBBS | wenn auf eingestellt**"Y"**nur angemeldete Benutzer können einen Peer steuern (wie auch`--logged-in-only`) |
-| ALLOW_REMOTE_BACKUP | HBBS | wenn eingestellt auf**"Y"**, ein Administrator kann ein Backup herunterladen (Datenbank, Schlüsselpaar, Konfiguration) mit`GET /api/backup`oder von der Konsole aus (gleich wie`--allow-remote-backup`); standardmäßig ausgeschaltet, siehe[Der Bereitstellungsleitfaden](docs/deployment.md#download-a-backup)|
-| REQUIRE_KX_V1 | hbbs | wenn auf eingestellt**"Y"**lehnt Clients ab, die den alten (Version 0) TCP-Schlüsselaustausch verwenden (wie`--require-kx-v1`) |
-| DOWNGRADE_START_CHECK | HBBR | Verzögerung (in Sekunden) vor Downgrade-Überprüfung |
-| DOWNGRADE_THRESHOLD | HBBR | Schwellenwert für eine Downgrade-Überprüfung (Bit/ms) |
-| SCHLÜSSEL | hbbs/hbbr | wenn gesetzt, erzwingen Sie die Verwendung eines bestimmten Schlüssels, wenn auf gesetzt ist**"\_"**Die Verwendung beliebiger Taste erzwingen |
-| LIMIT_SPEED | hbbr | Geschwindigkeitsbegrenzung (in Mb/s) |
-| OAUTH2\_CONFIG_FILE | hbbs | Pfad der OAuth2 / OpenID Connect Providerdatei (`oauth2.toml`) |
-| OAUTH2\_CREATE_USER | HBBS | wenn auf eingestellt**"1"**Einen Benutzer beim ersten Login mit einem Anbieter erstellen |
-| PORT | HBBS/HBBR | Hörport (21116 für HBBS - 21117 für HBBR) |
-| HEALTH_PORT | hbbr | Wenn aktiviert, antwortet HBBR`GET /livez`und`GET /readyz`(HTTP) auf diesem Port; standardmäßig deaktiviert |
-| RELAY | HBBS | IP-Adresse/DNS-Name der Maschinen, die HBBR ausführen (durch Komma getrennt) |
-| LOG_FORMAT | HBBS, HBB |**"json"**: ein JSON-Objekt pro Logzeile (`time`,`level`,`target`,`file`,`line`,`msg`); Standard: Text |
-| RUST_LOG | alle | Debug-Level festlegen (Fehler|Warnung|Info|Debug|Trace) |
-| ROCKET_SECRET_KEY | hbbs | Schlüssel, der die Cookies des API-Servers signiert (base64, 64 Bytes). Standard: beim ersten Start generiert in`secret_key.txt`neben der Datenbank |
-| S3CONFIG_FILE | hbbs | Pfad der Software-Update-Datei (`s3config.toml`) |
-| SINGLE_BANDWIDTH | hbbr | maximale Bandbreite für eine einzelne Verbindung (in Mb/s) |
-| TOTAL_BANDWIDTH | HBBR | maximale Gesamtbandbreite (in Mb/s) |
+| ALWAYS_USE_RELAY | hbbs | if set to **"Y"** disallows direct peer connection |
+| DB_URL | hbbs | path of the SQLite database (default `./db_v2.sqlite3`) |
+| LOGGED_IN_ONLY | hbbs | if set to **"Y"** only logged-in users can control a peer (same as `--logged-in-only`) |
+| ALLOW_REMOTE_BACKUP | hbbs | if set to **"Y"**, an administrator can download a backup (database, key pair, configuration) with `GET /api/backup` or from the console (same as `--allow-remote-backup`); off by default, see [the deployment guide](docs/deployment.md#download-a-backup) |
+| REQUIRE_KX_V1 | hbbs | if set to **"Y"** refuses clients that use the legacy (version 0) TCP key exchange (same as `--require-kx-v1`) |
+| DOWNGRADE_START_CHECK | hbbr | delay (in seconds) before downgrade check |
+| DOWNGRADE_THRESHOLD | hbbr | threshold of downgrade check (bit/ms) |
+| KEY | hbbs/hbbr | if set force the use of a specific key, if set to **"\_"** force the use of any key |
+| LIMIT_SPEED | hbbr | speed limit (in Mb/s) |
+| OAUTH2\_CONFIG_FILE | hbbs | path of the OAuth2 / OpenID Connect providers file (`oauth2.toml`) |
+| OAUTH2\_CREATE_USER | hbbs | if set to **"1"** create a user at the first login with a provider |
+| PORT | hbbs/hbbr | listening port (21116 for hbbs - 21117 for hbbr) |
+| HEALTH_PORT | hbbr | if set, hbbr answers `GET /livez` and `GET /readyz` (HTTP) on this port; off by default |
+| RELAY | hbbs | IP address/DNS name of the machines running hbbr (separated by comma) |
+| LOG_FORMAT | hbbs, hbbr | **"json"**: one JSON object per log line (`time`, `level`, `target`, `file`, `line`, `msg`); default: text |
+| RUST_LOG | all | set debug level (error|warn|info|debug|trace) |
+| ROCKET_SECRET_KEY | hbbs | key that signs the cookies of the API server (base64, 64 bytes). Default: generated at the first start in `secret_key.txt` next to the database |
+| S3CONFIG_FILE | hbbs | path of the software-update file (`s3config.toml`) |
+| SINGLE_BANDWIDTH | hbbr | max bandwidth for a single connection (in Mb/s) |
+| TOTAL_BANDWIDTH | hbbr | max total bandwidth (in Mb/s) |
 
-### Nur angemeldete Benutzer können die Kontrolle übernehmen
+### Only logged-in users can control
 
-`--logged-in-only`(oder`LOGGED_IN_ONLY=Y`) macht`hbbs`fragen Sie den API-Server, ob das Token des Clients ein Live ist
-Sitzung, bevor es zwei Peers verbindet. Jeder kann sein Gerät weiterhin registrieren, aber niemand kann ein Gerät steuern
-ohne sich anzumelden. Ein Client, der nicht eingeloggt ist, sieht "Die Verbindung ist nicht erlaubt. Sie haben sich nicht angemeldet."; eins
-deren Sitzung beendet ist: "Ihre Sitzung ist abgelaufen."
+`--logged-in-only` (or `LOGGED_IN_ONLY=Y`) makes `hbbs` ask the API server whether the token of the client is a live
+session before it connects two peers. Anyone can still register their device, but nobody can control a device
+without logging in. A client that is not logged in sees "The connection is not allowed. You have not logged in."; one
+whose session ended sees "Your session expired."
 
-### Melden Sie sich bei GitHub, Dex oder einem anderen OAuth2-Anbieter an
+### Login with GitHub, Dex or another OAuth2 provider
 
-Kopiert`oauth2.toml`und füllen die von Ihnen verwendeten Anbieter aus (jeder benötigt einen Antrag, der beim Anbieter registriert ist, dessen Anbieter
-Callback ist Ihr API-Server). Die Anbietertypen, die sich anmelden können, sind`Github`,`Dex`und das generische`Oauth2`(any
-Standard OAuth2 / OpenID Connect Provider: Sie geben dessen Adressen an). Die Webkonsole prüft eine Datei mit der realen
-Anbieter, bevor du es speicherst. Dann stell es ein`OAUTH2_CONFIG_FILE=oauth2.toml`, und`OAUTH2_CREATE_USER=1`um die
-Benutzer beim ersten Login. Siehe die[Bereitstellungsleitfaden](docs/deployment.md#login-with-openid-connect-and-oauth2).
+Copy `oauth2.toml` and fill in the providers you use (each needs an application registered with the provider, whose
+callback is your API server). The provider types that can sign in are `Github`, `Dex` and the generic `Oauth2` (any
+standard OAuth2 / OpenID Connect provider: you give its addresses). The web console checks a file against the real
+provider before you save it. Then set `OAUTH2_CONFIG_FILE=oauth2.toml`, and `OAUTH2_CREATE_USER=1` to create the
+user at the first login. See the [deployment guide](docs/deployment.md#login-with-openid-connect-and-oauth2).
 
-### Updates des Clients
+### Updates of the client
 
-Die Clients können auf Ihrem API-Server nach neuen Versionen suchen statt auf GitHub: Das antwortet`POST /api/software/version/latest`(die Überprüfung der aktuellen RustDesk-Kunden) und`GET /api/software/releases/latest`. 
-Die neueste Version und die Download-Links werden aus`s3config.toml`(S3-kompatibler Speicher), siehe[die REST API](docs/api.md#software-update-endpoints).
+The clients can look for new versions on your API server instead of GitHub: it answers
+`POST /api/software/version/latest` (the check of current RustDesk clients) and `GET /api/software/releases/latest`.
+The latest version and the download links are read from `s3config.toml` (S3-compatible storage), see
+[the REST API](docs/api.md#software-update-endpoints).
 
-## Kunden
+## Clients
 
-*   **Offizielle RustDesk-Kunden**Arbeiten Sie mit diesem Server: Geben Sie ihnen Ihren Server und Ihren öffentlichen Schlüssel.
-*   **Der SCTGDesk-Client**ist Upstream-RustDesk plus unser Overlay (Name, Icons, Standardserver und Schlüssel). Du baust es selbst
-    Für Ihre eigenen Server siehe[Benutzerdefinierte Builds](docs/custom-builds.md#the-client). Die**Webclient**ist gebaut aus
-    Das gleiche Overlay.
+*   **Official RustDesk clients** work with this server: give them your server and your public key.
+*   **The SCTGDesk client** is upstream RustDesk plus our overlay (name, icons, default servers and key). You build it
+    for your own servers, see [custom builds](docs/custom-builds.md#the-client). The **web client** is built from
+    the same overlay.
 
-## SCTGDesk unterstützen
+## Support SCTGDesk
 
-SCTGDesk ist kostenlos und bleibt kostenlos. Es wird außerdem von einem sehr kleinen Team in seiner Freizeit gepflegt und ist einfach zu
-Vergiss, dass jemand hinter einem`docker pull`.
+SCTGDesk is free and stays free. It is also maintained by a very small team, in its spare time, and it is easy to
+forget that someone is behind a `docker pull`.
 
-**Was die Arbeit tatsächlich ist.**Folge jeder Upstream-RustDesk-Version und halten den Server kompatibel mit
-offizielle Clients; den verschlüsselten TCP/WebSocket-Schlüsselaustausch und den Webclient, den Upstream nicht bereitstellt; 
-Pakete für fünf Plattformen zu erstellen, zu signieren und zu testen (einschließlich MIPS-Routern, was echte Hardware bedeutet); 
-Veröffentlichung der APT-, DNF- und APK-Repositories; Problemlösungen beantworten; sowie Sicherheitsfixe.
+**What the work actually is.** Following every upstream RustDesk release and keeping the server compatible with
+official clients; the encrypted TCP/WebSocket key exchange and the web client that upstream does not provide;
+building, signing and testing packages for five platforms (including MIPS routers, which means real hardware);
+publishing the apt, dnf and apk repositories; answering issues; and security fixes.
 
-**Wenn SCTGDesk Ihnen Zeit spart oder etwas betreibt, von dem Ihr Unternehmen abhängt, sollten Sie es bitte unterstützen:**
+**If SCTGDesk saves you time or runs something your business depends on, please consider supporting it:**
 
-*   **Unternehmen und Teams**: Wenn Sie SCTGDesk für Ihr Personal, Ihre Kunden oder Ihre Produkte betreiben, ist Sponsoring das
-    der direkteste Weg, um sicherzustellen, dass das Projekt in zwei Jahren weiterhin instand gehalten wird. Es ermöglicht uns auch, die Prioritäten zu setzen
-    Funktionen und Verbesserungen, die Sie anfordern.
-*   **Einzelpersonen und Heimlabore**: selbst ein kleiner monatlicher Betrag sagt uns, dass die Arbeit es wert ist, fortgesetzt zu werden.
+*   **Companies and teams**: if you run SCTGDesk for your staff, your customers or your products, sponsorship is the
+    most direct way to make sure the project is still maintained in two years. It also lets us prioritise the
+    features and fixes you ask for.
+*   **Individuals and home labs**: even a small monthly amount tells us the work is worth continuing.
 
 <!-- Adjust to match the tiers configured on https://github.com/sponsors/sctg-development -->
 
-| | Was du bekommst |
+| | What you get |
 |---|---|
-|**Jeder Betrag**| Unser Dank und Ihr Name (wenn Sie wünschen) in[SPONSORS.md](SPONSORS.md)|
-|**Unterstützer**| Dein Name oder Logo in diesem README |
-|**Geschäft**| Logo und Link in diesem README und auf der Dokumentationsseite sowie vorrangige Aufmerksamkeit für Ihre Probleme |
+| **Any amount** | Our thanks, and your name (if you wish) in [SPONSORS.md](SPONSORS.md) |
+| **Supporter** | Your name or logo in this README |
+| **Business** | Logo and link in this README and on the documentation site, and priority attention to your issues |
 
-**[Werde Sponsor auf GitHub](https://github.com/sponsors/sctg-development)**
+**[Become a sponsor on GitHub](https://github.com/sponsors/sctg-development)**
 
-**Kein Geld? Du kannst immer noch helfen.**
+**No money? You can still help.**
 
-*   Star das Repository: So finden andere Leute das Projekt.
-*   Erzählen Sie uns, wie Sie es in[Diskussionen](https://github.com/sctg-development/sctgdesk-server/discussions)oder[ADOPTERS.md](ADOPTERS.md)(Firmennamen sind optional).
-*   Melde einen Fehler in den Protokollen, teste eine Pre-Release, verbessere die Dokumentation oder eine Übersetzung.
-*   Pack SCTGDesk für eine Distribution, die wir noch nicht abdecken.
+*   Star the repository: it is how other people find the project.
+*   Tell us how you use it in [Discussions](https://github.com/sctg-development/sctgdesk-server/discussions) or
+    [ADOPTERS.md](ADOPTERS.md) (company names are optional).
+*   Report a bug with the logs, test a pre-release, improve the documentation or a translation.
+*   Package SCTGDesk for a distribution we do not cover yet.
 
-### Sponsoren
+### Sponsors
 
 <!-- Add sponsors here, with their agreement. -->
 
-Vielen Dank an alle, die das Projekt unterstützen, und insbesondere an[@KardelSniper](https://github.com/KardelSniper), unser erster Sponsor.
+Thank you to everyone who supports the project, and in particular to
+[@KardelSniper](https://github.com/KardelSniper), our first sponsor.
 
-## Bau es selbst
+## Build it yourself
 
-Du brauchst eine Rust-Toolchain und für die Webkonsole Node.js 20.
+You need a Rust toolchain and, for the web console, Node.js 20.
 
 ```bash
 git clone --recurse-submodules https://github.com/sctg-development/sctgdesk-server
@@ -323,12 +335,13 @@ export DATABASE_URL=sqlite://$(pwd)/db_v2.sqlite3     # the sqlx macros check qu
 cargo build --release --locked                         # hbbs, hbbr, rustdesk-utils in target/release
 ```
 
-Set`SCTGDESK_SKIP_WEB_BUILD=1`ohne Node.js zu bauen (die Konsole dient dann als Platzhalter). Die[Entwicklerhandbuch](https://sctg-development.github.io/sctgdesk-server/)umfasst Aufbau, Test, benutzerdefinierte Server und
-Client-Builds, Packaging, Releases und Synchronisierung mit Upstream.
+Set `SCTGDESK_SKIP_WEB_BUILD=1` to build without Node.js (the console is then a placeholder). The
+[developer manual](https://sctg-development.github.io/sctgdesk-server/) covers building, testing, custom server and
+client builds, packaging, releases and syncing with upstream.
 
 ## Screenshots
 
-### Webkonsole
+### Webconsole
 
 <img width="1085" alt="login" src="https://github.com/sctg-development/sctgdesk-server/assets/165936401/fe72a374-8a98-4606-8632-3d919f9317c9">
 
@@ -346,11 +359,11 @@ Client-Builds, Packaging, Releases und Synchronisierung mit Upstream.
 
 <img width="621" alt="add rules" src="https://github.com/sctg-development/sctgdesk-api-server/assets/165936401/355f3903-2b54-4b08-abd0-e33c84a260ed">
 
-### API-Dokumentation
+### Api documentation
 
 <img width="1502" alt="apidoc" src="https://github.com/sctg-development/sctgdesk-server/assets/165936401/88fe7910-fe62-43e5-a16c-70dc1201e040">
 
-### Im Client
+### In the client
 
 <img width="913" alt="client 1" src="https://github.com/sctg-development/sctgdesk-server/assets/165936401/1b253577-dce2-4163-9a49-ba4b3da37812">
 
@@ -358,34 +371,37 @@ Client-Builds, Packaging, Releases und Synchronisierung mit Upstream.
 
 <img width="927" alt="client 3" src="https://github.com/sctg-development/sctgdesk-server/assets/165936401/f447f5fa-bc77-4bc6-858a-c6cadf9b7f6c">
 
-## Sicherheit
+## Security
 
-*   Der eingebettete API-Server ist nicht vor Missbrauch geschützt: Stellen Sie einen TLS-Reverse-Proxy (HAProxy, NGINX, Caddy...) vor
-    davon und von den WebSocket-Ports. Ein HAProxy-Beispiel findet sich in der[Bereitstellungsleitfaden](docs/deployment.md#tls-reverse-proxy).
-*   Standard-Admin-Passwort ändern, behalten`id_ed25519`Geheim und sichern: Ändern führt dazu, dass jeder Client ihn ablehnt
-    Deinen Server.
-*   Melden Sie Schwachstellen wie beschrieben in[SECURITY.md](SECURITY.md).
+*   The embedded API server is not protected against abuse: put a TLS reverse proxy (HAProxy, NGINX, Caddy...) in front
+    of it, and of the WebSocket ports. A HAProxy example is in the [deployment guide](docs/deployment.md#tls-reverse-proxy).
+*   Change the default admin password, keep `id_ed25519` secret and back it up: changing it makes every client reject
+    your server.
+*   Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
-## Code-Zeichen
+## Code signing
 
-Die freie Code-Signierung für die Windows-ausführbaren Dateien der Versionen wird bereitgestellt von[SignPath.io](https://signpath.io), mit einem
-Zertifikat von der[SignPath-Stiftung](https://signpath.org). Vielen Dank an SignPath für die Unterstützung von Open Source
-Projekte mit diesem Dienst: Ein signiertes Programm zeigt seinen Publisher an und ermöglicht Windows (SmartScreen) und Antivirensoftware
-Überprüfe, ob es nach dem Bau nicht modifiziert wurde.
+Free code signing for the Windows executables of the releases is provided by [SignPath.io](https://signpath.io), with a
+certificate from the [SignPath Foundation](https://signpath.org). Thank you to SignPath for supporting open source
+projects with this service: a signed program shows its publisher and lets Windows (SmartScreen) and antivirus software
+check that it was not modified after the build.
 
-*   Die Dateien werden von der Quelle dieses Repositorys durch die GitHub-Aktionen-Workflows erstellt (`.github/workflows/`), dann
-    aus demselben Durchlauf an SignPath gesendet: SignPath überprüft, ob sie aus diesem Repository stammen.
-*   Die macOS-Programme werden mit der Apple Developer ID der Maintainer unterschrieben und notariell beglaubigt.
-*   Überprüfen Sie die mit jeder Version veröffentlichten SHA-256-Summen, bevor Sie eine heruntergeladene Binärdatei ausführen.
+*   The files are built from the source of this repository by the GitHub Actions workflows (`.github/workflows/`), then
+    sent to SignPath from the same run: SignPath checks that they come from this repository.
+*   The macOS programs are signed and notarized with the Apple Developer ID of the maintainers.
+*   Check the SHA-256 sums published with each release before running a downloaded binary.
 
-## Lizenz und Quellcode
+## License and source code
 
-SCTGDesk wird unter der[GNU Affero General Public Lizenz v3](LICENSE). Der Quellcode jeder Veröffentlichung
-ist in diesem Repository, unter dem Tag dieser Version. Wenn Sie diese Software ändern und anderen Menschen erlauben, sie über einen
-Network, Abschnitt 13 der Lizenz verlangt, dass Sie ihnen den entsprechenden Quellcode Ihrer modifizierten Version bereitstellen.
+SCTGDesk is distributed under the [GNU Affero General Public License v3](LICENSE). The source code of every release
+is in this repository, at the tag of that release. If you modify this software and let other people use it over a
+network, section 13 of the license requires you to offer them the corresponding source code of your modified version.
 
-## Beitrag
+## Contributing
 
-[Entwicklerhandbuch](https://sctg-development.github.io/sctgdesk-server/)·[CONTRIBUTING.md](CONTRIBUTING.md)·[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)·[SECURITY.md](SECURITY.md). Für allgemeine Fragen zum Self-Hosting, die[RustDesk-Dokumentation](https://rustdesk.com/docs/en/self-host/)gilt ebenfalls.
+[Developer manual](https://sctg-development.github.io/sctgdesk-server/) · [CONTRIBUTING.md](CONTRIBUTING.md) ·
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md). For general self-hosting questions, the
+[RustDesk documentation](https://rustdesk.com/docs/en/self-host/) also applies.
 
-Wenn dir dieses Werk gefällt, gib ihm einen Stern oder[Sponsoring](https://github.com/sponsors/sctg-development).
+If you like this work, consider giving it a star, or
+[sponsoring it](https://github.com/sponsors/sctg-development).

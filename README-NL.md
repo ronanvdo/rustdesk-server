@@ -11,68 +11,70 @@
 
 # SCTGDesk
 
-[![Docker Pulls](https://img.shields.io/docker/pulls/sctg/sctgdesk-server)](https://hub.docker.com/r/sctg/sctgdesk-server), opgebouwd uit statische musl-binaries (geen bibliotheekafhankelijkheid). Zij
-vervang de eerste[![GitHub stars](https://img.shields.io/github/stars/sctg-development/sctgdesk-server?style=flat)](https://github.com/sctg-development/sctgdesk-server/stargazers)pakketten.[![CI](https://github.com/sctg-development/sctgdesk-server/actions/workflows/ci.yml/badge.svg)](https://github.com/sctg-development/sctgdesk-server/actions/workflows/ci.yml)Uit de ondertekende repositories[![Sponsor](https://img.shields.io/badge/sponsor-sctg--development-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/sctg-development)
+[![Docker Pulls](https://img.shields.io/docker/pulls/sctg/sctgdesk-server)](https://hub.docker.com/r/sctg/sctgdesk-server)
+[![GitHub stars](https://img.shields.io/github/stars/sctg-development/sctgdesk-server?style=flat)](https://github.com/sctg-development/sctgdesk-server/stargazers)
+[![CI](https://github.com/sctg-development/sctgdesk-server/actions/workflows/ci.yml/badge.svg)](https://github.com/sctg-development/sctgdesk-server/actions/workflows/ci.yml)
+[![Sponsor](https://img.shields.io/badge/sponsor-sctg--development-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/sctg-development)
 
-**(updates met het systeem):**
+**A complete self-hosted remote-desktop server: the RustDesk server, plus the REST API, web console, web client and
+packages for Linux, OpenWrt, Windows and macOS that the open-source upstream does not ship.**
 
-Of uit de bestanden van een release:[Een eerste installatie op een lege datamap start beide services met een willekeurig toetspaar; opties gaan in](https://github.com/rustdesk/rustdesk)en**(zie**De Implementatiegids
+SCTGDesk is a self-hosted remote-desktop server, with its own clients, derived from
+[RustDesk](https://github.com/rustdesk/rustdesk). It is free software under the **AGPL-3.0**.
 
-> **, wat ook de
-> Migratie uit het eerste**Pakketten:
+> **SCTGDesk is an independent project. It is not affiliated with, endorsed by or sponsored by the RustDesk project
+> or Purslane Ltd.** "RustDesk" is the name of that project; it is used here only to say what this software is
+> derived from and compatible with.
 
-verwijder ze niet`sctgdesk-api-server`). Een upgrade start de diensten opnieuw op
-die draaien. Data is binnen`sctgdesk`, logt in
+This repository is the whole project: the server, the API server, the web console and the client overlay. It replaces
+the former repositories `sctgdesk-api-server` and `sctgdesk`, which are archived.
 
-> **; De eenheden draaien als root.**De repositories en de ondertekeningssleutels worden beschreven in[Pakketrepositories](https://github.com/sctg-development/sctgdesk-server/discussions).[OpenWrt](ADOPTERS.md)Voor OpenWrt 25.12 en later ([), op x86\_64, ARM (aarch64, armv7) en MIPS (](#support-sctgdesk)voor ath79,
+> **Using SCTGDesk? Tell us.** The image has been pulled more than 100,000 times, but we hear from very few of you.
+> A star, a line in [Discussions](https://github.com/sctg-development/sctgdesk-server/discussions) or an entry in
+> [ADOPTERS.md](ADOPTERS.md) takes a minute and tells us the work is useful.
+> If your team depends on it, please read [Support SCTGDesk](#support-sctgdesk).
 
-## voor&#xA;ramips) routers:
+## What you get
 
-*   Elk programma is een`hbbs`service geconfigureerd met UCI (`hbbr`).`rustdesk-utils`is ongeveer 13 MB op MIPS (gebouwd
-    voor grootte) en 33 MB op de andere architecturen: tenzij de flash ruimte heeft, zet deze en zijn data op een USB-schijf of een
-    extroot;
-*   is 3 MB. De**build werd getest op twee echte ath79-routers (QCA9558 en QCA956X); de andere
-    architecturen werden uitgevoerd onder QEMU of alleen op andere hardware. Oudere OpenWrt-releases en andere
-    architecturen kunnen de statische binaries van een release gebruiken. Details:**Pakketrepositories**.**Binaries (Linux, Windows, macOS)
-*   De**Releases**pagina heeft ook zip-archieven met`hbbs`,
-*   en**voor Windows (amd64, arm64) en macOS (Intel, Apple Silicon), met**bestanden. 
-    Pak ze uit en voer ze vervolgens uit vanuit de map waar de data zich zouden moeten bevinden (zie
-*   Eerste run**).**Aan
-*   Windows`--logged-in-only`ze kunnen worden geïnstalleerd met
-*   en als diensten worden uitgevoerd
-    (**, aangemaakt met**): zie`client/`Op Windows**.**De Windows-uitvoerbare bestanden zijn gratis gecode-ondertekend door
+*   The RustDesk server: `hbbs` (ID and rendezvous server) and `hbbr` (relay), plus `rustdesk-utils` (key pairs,
+    connectivity check). Compatible with the official RustDesk clients.
+*   The server side of the **encrypted TCP and WebSocket connection** (key exchange versions 0 and 1), which the
+    open-source upstream server does not implement. This is what makes the **web client** work.
+*   A **REST API** embedded in `hbbs`, compatible with the clients: login (password, OpenID Connect / OAuth2:
+    GitHub, Dex or any standard OAuth2 provider), sessions that survive a restart, personal and shared address books (per user and
+    per group, read-only / read-write / admin), users and groups, software-update endpoints.
+*   A **web console** to manage all of that, and interactive API documentation.
+*   A **connection history** with a note on each connection (what was done), searchable and exportable to CSV, filled by the RustDesk clients.
+*   An option to refuse unauthenticated control (`--logged-in-only`).
+*   A **client** (`client/`): upstream RustDesk plus a small overlay, branded at build time with your name, servers and
+    key; and a **web client**.
 
-## SignPath.io
+## One server, every platform
 
-met een certificaat van
-de
+The same server runs on a data-centre machine, a Windows server, a Mac, a Raspberry Pi or a router, from the same
+release, with the formats each platform expects:
 
-SignPath Foundation**. Zie**Codeondertekening`deb`.`rpm`Docker**Afbeeldingen worden gepubliceerd op**Docker-hub**als**. 
-Opslaan als**, ter vervanging**met het adres van uw server:**Voor SELinux, voeg toe**naar het volume, of gebruik**. Zonder`apk`Directe peer-to-peer
-verbindingen werken niet (alles gaat via het relais). Een helmkaart staat in**(te herstructureren) en
-een voorbeeld manifest in`procd`.**Ports**| Port | Protocol | Gebruikt door | Doel |
-|---|---|---|---|
-| 21114 | TCP |**| REST API, webconsole, API-documentatie (**) |
-| 21115 | TCP |**| NAT-typetest |
-| 21116 | TCP +**UDP`sc.exe`|**| ID / rendezvous |
-| 21117 | TCP |**| relay |
-| 21118 | TCP |
+| Platform | Architectures | How to get it |
+|---|---|---|
+| **Linux** | amd64, arm64, armv7 (armhf) | `deb` and `rpm` packages, **signed apt and dnf repositories**, static binaries, Docker image (amd64, arm64) |
+| **OpenWrt** 25.12+ | x86\_64, aarch64, armv7, **MIPS big endian** (ath79) and **MIPS little endian** (ramips) | **signed `apk` repository**, with a `procd` service and UCI configuration |
+| **Windows** | amd64, arm64 | zip, **winget**, and **native Windows services** (`sc.exe`) |
+| **macOS** | Intel, Apple Silicon | zip |
 
-| WebSocket (webclient) |
-| 21119 | TCP |**| WebSocket (webclient) |**Open ze op uw firewall. De API- en WebSocket-poorten moeten zich achter een TLS-reverse proxy op het internet bevinden: zie
-de
+Every Linux and OpenWrt binary is **static** (musl): no library to install, the same file on any distribution.
 
-Implementatiegids
+Compatibility comes first: the server must keep working with official RustDesk clients, and our changes to upstream
+files are kept small so that new upstream releases can be merged.
 
-## .
+## Install
 
-Eerste run**en**bewaar hun gegevens (sleutelpaar, SQLite-database) in de
+Pick one. Whatever you choose, you need a **key pair** and the ports below.
 
-### Huidige directory
+### Linux packages (deb, rpm) and package repositories
 
-.`sctgdesk-server-hbbs`Bij de eerste start`sctgdesk-server-hbbr`aanmaakt`sctgdesk-server-utils`(geheim) en**(de**publieke sleutel**, die je aan geeft
-je klanten). Om zelf een sleutelpaar te maken, of om er één te controleren:**Om clients die de sleutel niet hebben te weigeren, start je beide servers met**(of**). Controleer of een
-server antwoordt op al zijn poorten met`armhf`.`.deb`Standaard admin.`.rpm`De webconsole staat op`rustdesk-server-*` packages.
+Each release has `sctgdesk-server-hbbs`, `sctgdesk-server-hbbr` and `sctgdesk-server-utils` for **amd64**, **arm64** and
+**armv7** (32-bit ARM, `armhf`), as `.deb` and `.rpm`, built from static musl binaries (no library dependency). They
+replace the former `rustdesk-server-*` packages.
 
 **From the signed repositories** (updates with the system):
 
